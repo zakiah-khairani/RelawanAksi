@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RelawanAksi - Sistem Informasi Penempatan Relawan Terintegrasi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            DEFAULT: '#0c2246',
+                            light: '#173054',
+                            dark: '#091526',
+                        },
+                        brand: {
+                            DEFAULT: '#0d6efd',
+                            hover: '#0b5ed7',
+                            soft: '#EAF2FE',
+                        },
+                        surface: '#F4F8FD',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F4F8FD;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .bg-wave-soft {
+            background-image:
+                radial-gradient(at 92% 12%, rgba(29, 99, 220, 0.08) 0px, transparent 45%),
+                radial-gradient(at 8% 88%, rgba(56, 189, 248, 0.09) 0px, transparent 40%);
+        }
+        .login-hero-bg {
+            background: linear-gradient(135deg, rgba(13, 110, 253, 0.62) 0%, rgba(56, 189, 248, 0.42) 55%, rgba(14, 165, 233, 0.52) 100%);
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -24px 48px rgba(12, 34, 70, 0.16);
+        }
+        .login-hero-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 80% 18%, rgba(255, 255, 255, 0.28) 0%, transparent 45%),
+                linear-gradient(180deg, rgba(12, 34, 70, 0.34) 0%, rgba(13, 110, 253, 0.12) 52%, rgba(12, 34, 70, 0.26) 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+        .poster-pop {
+            filter: saturate(1.18) contrast(1.06) brightness(1.06);
+            transform: scale(1.02);
+        }
+        .text-pop-3d {
+            text-shadow: 0 3px 0 rgba(12, 34, 70, 0.35), 0 10px 24px rgba(12, 34, 70, 0.35);
+        }
+        .logo-blend-clean {
+            mix-blend-mode: screen;
+            filter: contrast(1.15) brightness(1.08);
+        }
+        .soft-card {
+            background: #FFFFFF;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px -2px rgba(15, 34, 61, 0.05), 0 1px 4px rgba(15, 34, 61, 0.03);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+        @media print {
+            aside, header, .no-print, #toast-container, #modal-backdrop { display: none !important; }
+            main { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+            .soft-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+            body { background: #fff !important; }
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter { animation: slideInRight 0.28s ease-out forwards; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased bg-wave-soft min-h-screen">
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] sm:w-96 pointer-events-none"></div>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-view" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-wave-soft">
+        <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-slate-100">
+            <!-- Left Hero Banner -->
+            <div class="lg:col-span-6 login-hero-bg p-8 sm:p-12 text-white flex flex-col justify-between min-h-[300px] lg:min-h-[600px]">
+                <img
+                    src="./assets/Gemini_Generated_Image_197afe848f85925d (1).jpeg"
+                    alt="Ilustrasi 4 Relawan Muda RelawanAksi"
+                    class="absolute inset-0 w-full h-full object-cover object-center z-0 poster-pop"
+                    onerror="this.onerror=null;this.src='Gemini_Generated_Image_197afe848f85925d (1).jpeg';"
+                >
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="w-12 h-12 rounded-2xl bg-navy/85 backdrop-blur-md flex items-center justify-center border border-white/30 overflow-hidden p-1.5">
+                            <img
+                                src="./assets/Gemini_Generated_Image_197afe848f85925d.png"
+                                alt="Logo RelawanAksi"
+                                class="w-full h-full object-contain logo-blend-clean"
+                                onerror="this.onerror=null;this.src='Gemini_Generated_Image_197afe848f85925d.png';"
+                            >
+                        </div>
+                        <span class="text-2xl font-extrabold tracking-tight drop-shadow">RelawanAksi</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold leading-tight mb-4 text-pop-3d">
+                        Bersama untuk<br>memberi dampak positif
+                    </h1>
+                    <p class="text-blue-50 text-sm sm:text-base max-w-md leading-relaxed drop-shadow-sm">
+                        Platform kolaborasi &amp; penempatan relawan terintegrasi berbasis web service untuk mencocokkan keahlian dengan kebutuhan kegiatan sosial.
+                    </p>
+                </div>
+
+                <div class="relative z-10 mt-8 flex items-end justify-between gap-2">
+                    <div class="flex items-center gap-2.5 bg-navy/75 backdrop-blur px-3 py-2 rounded-2xl border border-white/20">
+                        <img
+                            src="./assets/Gemini_Generated_Image_197afe848f85925d.png"
+                            alt="Logo RelawanAksi"
+                            class="w-8 h-8 object-contain shrink-0 logo-blend-clean"
+                            onerror="this.onerror=null;this.src='Gemini_Generated_Image_197afe848f85925d.png';"
+                        >
+                        <div class="flex -space-x-2.5">
+                            <div class="w-8 h-8 rounded-full bg-white/95 text-brand flex items-center justify-center font-bold text-xs border-2 border-blue-400 shadow">SA</div>
+                            <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs border-2 border-blue-400 shadow">AR</div>
+                            <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs border-2 border-blue-400 shadow">NH</div>
+                            <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs border-2 border-blue-400 shadow">+117</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Right Login Form -->
+            <div class="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center">
+                <div class="max-w-md mx-auto w-full">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Masuk ke Akun Anda</h2>
+                        <p class="text-slate-500 text-sm mt-2">Silakan login untuk melanjutkan ke sistem RelawanAksi</p>
+                    </div>
+
+                    <form id="login-form" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">Email atau Username</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                    <i class="fa-regular fa-user"></i>
+                                </span>
+                                <input id="login-email" type="text" required placeholder="admin@relawanaksi.id" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-brand/25 focus:border-brand outline-none transition text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">Password</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                    <i class="fa-solid fa-lock"></i>
+                                </span>
+                                <input id="login-password" type="password" required placeholder="••••••••" class="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:ring-2 focus:ring-brand/25 focus:border-brand outline-none transition text-sm">
+                                <button type="button" id="toggle-pwd" aria-label="Tampilkan password" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs sm:text-sm pt-1">
+                            <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
+                                <input type="checkbox" checked class="rounded border-slate-300 text-brand focus:ring-brand">
+                                <span>Ingat saya</span>
+                            </label>
+                            <button type="button" onclick="showToast('Info', 'Gunakan tombol Login Cepat Demo di bawah untuk masuk.', 'info')" class="text-brand font-semibold hover:underline">Lupa password?</button>
+                        </div>
+
+                        <button type="submit" class="w-full bg-brand hover:bg-brand-hover text-white font-semibold py-3 rounded-xl shadow-lg shadow-blue-500/25 transition flex items-center justify-center gap-2">
+                            <span>Login</span>
+                            <i class="fa-solid fa-arrow-right text-sm"></i>
+                        </button>
+                    </form>
+
+                    <div class="relative my-5">
+                        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+                        <div class="relative flex justify-center text-xs"><span class="bg-white px-3 text-slate-400 font-semibold">atau</span></div>
+                    </div>
+
+                    <button type="button" onclick="openGoogleLoginModal()" class="w-full py-3 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition flex items-center justify-center gap-3 shadow-xs">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-9.37z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.06 1.16-3.12 0-5.77-2.11-6.72-4.96H1.21v3.1C3.19 21.3 7.26 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.21A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.21 5.38l4.07-3.1z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.26 0 3.19 2.7 1.21 6.62l4.07 3.1c.95-2.85 3.6-4.97 6.72-4.97z"/>
+                        </svg>
+                        <span>Masuk dengan Google</span>
+                    </button>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                        <button type="button" onclick="quickLogin('admin')" class="p-3.5 rounded-xl border border-slate-200 hover:border-brand hover:bg-brand-soft/60 transition flex items-center gap-3 text-left group">
+                            <div class="w-9 h-9 rounded-lg bg-navy text-white flex items-center justify-center text-sm shrink-0">
+                                <i class="fa-solid fa-user-shield"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <div class="text-xs font-bold text-slate-800 group-hover:text-brand">Admin / Koordinator</div>
+                            </div>
+                        </button>
+                        <button type="button" onclick="quickLogin('relawan')" class="p-3.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/70 transition flex items-center gap-3 text-left group">
+                            <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-sm shrink-0">
+                                <i class="fa-solid fa-hand-holding-heart"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <div class="text-xs font-bold text-slate-800 group-hover:text-emerald-700">Relawan</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP SHELL -->
+    <div id="app-shell" class="hidden min-h-screen flex">
+        <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-navy text-white flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0 shadow-xl">
+            <div class="h-20 px-6 flex items-center justify-between border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-navy-light flex items-center justify-center shadow-lg shadow-blue-900/40 overflow-hidden p-1 border border-white/15">
+                        <img
+                            src="./assets/Gemini_Generated_Image_197afe848f85925d.png"
+                            alt="Logo RelawanAksi"
+                            class="w-full h-full object-contain logo-blend-clean"
+                            onerror="this.onerror=null;this.src='Gemini_Generated_Image_197afe848f85925d.png';"
+                        >
+                    </div>
+                    <span class="text-xl font-extrabold tracking-tight">RelawanAksi</span>
+                </div>
+                <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden text-slate-300 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="px-5 pt-4 pb-2">
+                <div id="sidebar-role-badge" class="text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg bg-white/10 text-blue-200 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Admin / Koordinator</span>
+                </div>
+            </div>
+
+            <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-3 py-3 space-y-1"></nav>
+
+            <div class="p-3 border-t border-white/10 space-y-1">
+                <button type="button" onclick="resetDemoData()" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-white/10 hover:text-white transition">
+                    <i class="fa-solid fa-rotate-left w-5 text-center"></i>
+                    <span>Reset Data Demo</span>
+                </button>
+                <button type="button" onclick="handleLogout()" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition">
+                    <i class="fa-solid fa-right-from-bracket w-5 text-center"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col min-w-0">
+            <header class="sticky top-0 z-30 h-20 bg-white/85 backdrop-blur-md border-b border-slate-200/70 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 no-print">
+                <div class="flex items-center gap-3 flex-1 max-w-xl">
+                    <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <div class="relative flex-1 hidden sm:block">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                        </span>
+                        <input id="global-search" type="text" placeholder="Cari kegiatan, relawan, keahlian..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-100/80 border border-transparent focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none text-sm transition" onkeyup="handleGlobalSearch(this.value)">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div class="hidden md:flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-navy text-white text-xs font-bold">
+                        <img
+                            src="./assets/Gemini_Generated_Image_197afe848f85925d.png"
+                            alt="Logo RelawanAksi"
+                            class="w-5 h-5 object-contain logo-blend-clean"
+                            onerror="this.onerror=null;this.src='Gemini_Generated_Image_197afe848f85925d.png';"
+                        >
+                        <span>RelawanAksi</span>
+                    </div>
+
+                    <div class="relative">
+                        <button type="button" onclick="toggleNotifications()" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200/80 flex items-center justify-center text-slate-600 transition relative">
+                            <i class="fa-regular fa-bell text-lg"></i>
+                            <span id="notif-badge" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white">2</span>
+                        </button>
+                        <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-100 p-3 z-50">
+                            <div class="flex items-center justify-between px-2 pb-2 border-b border-slate-100">
+                                <span class="font-bold text-sm text-slate-800">Notifikasi</span>
+                                <button type="button" onclick="markAllNotifRead()" class="text-xs text-brand font-semibold hover:underline">Tandai dibaca</button>
+                            </div>
+                            <div id="notif-list" class="max-h-64 overflow-y-auto divide-y divide-slate-50 mt-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="relative flex items-center gap-2.5 pl-2 border-l border-slate-200">
+                        <button type="button" onclick="toggleProfileMenu()" class="flex items-center gap-2.5 rounded-xl px-2 py-1 hover:bg-slate-100 transition text-left">
+                            <div id="header-avatar" class="w-10 h-10 rounded-full bg-brand-soft overflow-hidden border border-slate-200 flex items-center justify-center shadow-sm shrink-0"></div>
+                            <div class="hidden sm:block text-left">
+                                <div id="header-username" class="text-sm font-bold text-slate-800 leading-tight">Admin</div>
+                                <div id="header-role" class="text-[11px] text-slate-500">Koordinator</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 hidden sm:inline"></i>
+                        </button>
+                        <div id="profile-dropdown" class="hidden absolute right-0 top-14 w-52 bg-white rounded-2xl shadow-xl border border-slate-100 p-2 z-50">
+                            <button type="button" onclick="openProfileFromHeader()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-brand-soft hover:text-brand transition">
+                                <i class="fa-solid fa-user-pen w-4 text-center"></i>
+                                <span id="profile-dropdown-label">Pengaturan &amp; Profil</span>
+                            </button>
+                            <button type="button" onclick="handleLogout()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 transition mt-1">
+                                <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+                                <span>Logout</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main id="page-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto pb-24 lg:pb-10"></main>
+        </div>
+    </div>
+
+    <nav id="mobile-bottom-nav" class="hidden lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-30 px-2 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] no-print"></nav>
+
+    <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[100] hidden items-center justify-center p-4">
+        <div id="modal-box" class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="modal-title" class="text-lg font-extrabold text-slate-900">Modal</h3>
+                <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="p-6 overflow-y-auto flex-1"></div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. STATE & LOCALSTORAGE DATABASE
+           ===================================================================== */
+        const STORAGE_KEY = 'relawanaksi_db_v1';
+        let currentUser = null;
+        let currentPage = 'dashboard';
+        let volunteerChartInstance = null;
+
+        const DEFAULT_DB = {
+            adminProfile: {
+                nama: 'Admin',
+                email: 'admin@relawanaksi.id',
+                hp: '0812 0000 0001',
+                foto: null
+            },
+            keahlian: [
+                { id: 1, nama: 'Pemrograman Web', deskripsi: 'Mengembangkan aplikasi web dan sistem informasi kegiatan' },
+                { id: 2, nama: 'Desain Grafis', deskripsi: 'Mendesain poster, publikasi, dan konten visual acara' },
+                { id: 3, nama: 'Kesehatan', deskripsi: 'Memberikan bantuan medis dasar dan P3K di lapangan' },
+                { id: 4, nama: 'Komunikasi', deskripsi: 'Menjalin komunikasi efektif dengan masyarakat & peserta' },
+                { id: 5, nama: 'Administrasi', deskripsi: 'Mengelola data registrasi, absensi, dan dokumen' },
+                { id: 6, nama: 'Logistik', deskripsi: 'Mengatur perlengkapan, konsumsi, dan distribusi lapangan' }
+            ],
+            relawan: [
+                {
+                    id: 1, nama: 'Siti Aisyah', email: 'siti@relawanaksi.id', hp: '0812 3456 7890',
+                    tentang: 'Saya senang berkontribusi untuk kegiatan sosial dan belajar hal baru.',
+                    keahlianIds: [1, 2],
+                    ketersediaan: { hari: ['Sabtu', 'Minggu'], jam: '08:00 - 16:00' },
+                    jamKontribusi: 24,
+                    foto: null
+                },
+                {
+                    id: 2, nama: 'Ahmad Rizki', email: 'ahmad@relawanaksi.id', hp: '0813 9876 5432',
+                    tentang: 'Relawan aktif bidang logistik dan pelayanan masyarakat.',
+                    keahlianIds: [4, 5, 6],
+                    ketersediaan: { hari: ['Senin', 'Rabu', 'Sabtu'], jam: '08:00 - 15:00' },
+                    jamKontribusi: 18,
+                    foto: null
+                },
+                {
+                    id: 3, nama: 'Nurul Hidayah', email: 'nurul@relawanaksi.id', hp: '0852 1122 3344',
+                    tentang: 'Lulusan keperawatan yang antusias dalam kegiatan donor darah & P3K.',
+                    keahlianIds: [3, 6],
+                    ketersediaan: { hari: ['Sabtu', 'Minggu', 'Kamis'], jam: '07:00 - 14:00' },
+                    jamKontribusi: 30,
+                    foto: null
+                },
+                {
+                    id: 4, nama: 'Budi Santoso', email: 'budi@relawanaksi.id', hp: '0821 4455 6677',
+                    tentang: 'Desainer grafis dan fotografer untuk dokumentasi acara sosial.',
+                    keahlianIds: [2, 4],
+                    ketersediaan: { hari: ['Jumat', 'Sabtu', 'Minggu'], jam: '09:00 - 17:00' },
+                    jamKontribusi: 12,
+                    foto: null
+                },
+                {
+                    id: 5, nama: 'Dewi Lestari', email: 'dewi@relawanaksi.id', hp: '0819 3344 5566',
+                    tentang: 'Berpengalaman mengelola registrasi peserta dan administrasi acara.',
+                    keahlianIds: [3, 5],
+                    ketersediaan: { hari: ['Selasa', 'Sabtu', 'Minggu'], jam: '08:00 - 16:00' },
+                    jamKontribusi: 16,
+                    foto: null
+                }
+            ],
+            kegiatan: [
+                {
+                    id: 1, nama: 'Aksi Bersih Sungai', tugas: 'Dokumentasi & Publikasi',
+                    lokasi: 'Tepi Sungai Martapura, Banjarmasin', tanggal: '2026-12-26', hari: 'Sabtu', jam: '08:00 - 12:00',
+                    keahlianId: 2, kuota: 5, status: 'Aktif',
+                    foto: './assets/watermarked_img_12368091978685439723.jpg'
+                },
+                {
+                    id: 2, nama: 'Donor Darah', tugas: 'Pendaftaran Peserta & Medis',
+                    lokasi: 'Aula Utama Kampus', tanggal: '2026-12-28', hari: 'Senin', jam: '09:00 - 14:00',
+                    keahlianId: 5, kuota: 4, status: 'Terjadwal',
+                    foto: './assets/watermarked_img_5719159345502294451.jpg'
+                },
+                {
+                    id: 3, nama: 'Bakti Sosial', tugas: 'Distribusi Logistik',
+                    lokasi: 'Kelurahan Sungai Baru', tanggal: '2026-12-30', hari: 'Rabu', jam: '08:00 - 15:00',
+                    keahlianId: 6, kuota: 6, status: 'Terjadwal',
+                    foto: null
+                },
+                {
+                    id: 4, nama: 'Pelatihan Web UMKM', tugas: 'Mentor Teknis',
+                    lokasi: 'Coworking Space Kota', tanggal: '2027-01-03', hari: 'Minggu', jam: '09:00 - 15:00',
+                    keahlianId: 1, kuota: 3, status: 'Terjadwal',
+                    foto: null
+                }
+            ],
+            penempatan: [
+                { id: 1, relawanId: 1, kegiatanId: 1, tugas: 'Dokumentasi & Publikasi', status: 'Ditempatkan', tanggalBuat: '2026-12-20' },
+                { id: 2, relawanId: 2, kegiatanId: 2, tugas: 'Pendaftaran Peserta', status: 'Ditempatkan', tanggalBuat: '2026-12-21' },
+                { id: 3, relawanId: 3, kegiatanId: 3, tugas: 'Distribusi Logistik', status: 'Menunggu', tanggalBuat: '2026-12-22' },
+                { id: 4, relawanId: 1, kegiatanId: 4, tugas: 'Mentor Teknis', status: 'Menunggu', tanggalBuat: '2026-12-25' }
+            ],
+            kehadiran: [
+                { id: 1, relawanId: 1, kegiatanId: 1, status: 'Hadir', catatan: 'Tepat waktu', tanggal: '2026-12-26' },
+                { id: 2, relawanId: 2, kegiatanId: 2, status: 'Hadir', catatan: 'Membantu registrasi 50 pendonor', tanggal: '2026-12-28' },
+                { id: 3, relawanId: 3, kegiatanId: 3, status: 'Izin', catatan: 'Ada tugas jaga klinik', tanggal: '2026-12-30' },
+                { id: 4, relawanId: 4, kegiatanId: 1, status: 'Tidak Hadir', catatan: 'Tanpa keterangan', tanggal: '2026-12-26' }
+            ],
+            notifikasi: [
+                { id: 1, role: 'admin', text: 'Siti Aisyah telah ditempatkan pada Aksi Bersih Sungai.', read: false, time: '10 mnt lalu' },
+                { id: 2, role: 'admin', text: '3 kandidat baru cocok untuk tugas Pelatihan Web UMKM.', read: false, time: '1 jam lalu' },
+                { id: 3, role: 'relawan', text: 'Tugas Baru: Anda ditugaskan sebagai Mentor Teknis di Pelatihan Web UMKM.', read: false, time: '5 mnt lalu' },
+                { id: 4, role: 'relawan', text: 'Status kehadiran Anda pada Aksi Bersih Sungai tercatat: Hadir.', read: false, time: '2 jam lalu' }
+            ]
+        };
+
+        let db = loadDB();
+
+        function cloneDefaultDB() {
+            return JSON.parse(JSON.stringify(DEFAULT_DB));
+        }
+
+        function loadDB() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : cloneDefaultDB();
+                if (!parsed.adminProfile) parsed.adminProfile = cloneDefaultDB().adminProfile;
+                return parsed;
+            } catch {
+                return cloneDefaultDB();
+            }
+        }
+
+        function saveDB() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+            } catch (e) {
+                console.error('Failed saving to localStorage', e);
+            }
+        }
+
+        function resetDemoData() {
+            db = cloneDefaultDB();
+            saveDB();
+            updateHeaderProfileUI();
+            updateNotifUI();
+            renderCurrentPage();
+            showToast('Data Direset', 'Semua data demo berhasil dikembalikan ke kondisi awal.', 'success');
+        }
+
+        /* =====================================================================
+           2. HELPERS, ESCAPING & UI COMPONENTS
+           ===================================================================== */
+        function escapeHtml(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(title, message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'border-emerald-500 bg-white text-slate-800',
+                error: 'border-rose-500 bg-white text-slate-800',
+                warning: 'border-amber-500 bg-white text-slate-800',
+                info: 'border-brand bg-white text-slate-800'
+            };
+            const icons = {
+                success: '<i class="fa-solid fa-circle-check text-emerald-500 text-lg"></i>',
+                error: '<i class="fa-solid fa-circle-xmark text-rose-500 text-lg"></i>',
+                warning: '<i class="fa-solid fa-triangle-exclamation text-amber-500 text-lg"></i>',
+                info: '<i class="fa-solid fa-circle-info text-brand text-lg"></i>'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `toast-enter pointer-events-auto border-l-4 rounded-xl shadow-xl p-3.5 flex items-start gap-3 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <div class="shrink-0 mt-0.5">${icons[type] || icons.info}</div>
+                <div class="flex-1 min-w-0">
+                    <div class="text-sm font-bold leading-snug">${escapeHtml(title)}</div>
+                    <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(message)}</div>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function openModal(title, htmlContent, maxWidthClass = 'max-w-lg') {
+            const backdrop = document.getElementById('modal-backdrop');
+            const box = document.getElementById('modal-box');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = htmlContent;
+            box.className = `bg-white rounded-2xl shadow-2xl w-full ${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden`;
+            backdrop.classList.remove('hidden');
+            backdrop.classList.add('flex');
+        }
+
+        function closeModal() {
+            const backdrop = document.getElementById('modal-backdrop');
+            backdrop.classList.add('hidden');
+            backdrop.classList.remove('flex');
+        }
+
+        function toggleMobileSidebar(show) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('-translate-x-full', !show);
+            backdrop.classList.toggle('hidden', !show);
+        }
+
+        function getSkillName(id) {
+            const s = db.keahlian.find(k => k.id === Number(id));
+            return s ? s.nama : '-';
+        }
+        function getRelawanById(id) {
+            return db.relawan.find(r => r.id === Number(id));
+        }
+        function getKegiatanById(id) {
+            return db.kegiatan.find(k => k.id === Number(id));
+        }
+
+        function hasScheduleConflict(relawanId, targetKegiatanId) {
+            const targetKeg = getKegiatanById(targetKegiatanId);
+            if (!targetKeg) return false;
+            return db.penempatan.some(p => {
+                if (p.relawanId !== Number(relawanId) || p.kegiatanId === Number(targetKegiatanId) || p.status === 'Ditolak') return false;
+                const k = getKegiatanById(p.kegiatanId);
+                return k && k.tanggal === targetKeg.tanggal;
+            });
+        }
+
+        function statusBadge(status) {
+            const map = {
+                'Aktif': 'bg-emerald-100 text-emerald-700',
+                'Terjadwal': 'bg-blue-100 text-blue-700',
+                'Ditempatkan': 'bg-emerald-100 text-emerald-700',
+                'Menunggu': 'bg-amber-100 text-amber-700',
+                'Selesai': 'bg-indigo-100 text-indigo-700',
+                'Ditolak': 'bg-rose-100 text-rose-700',
+                'Hadir': 'bg-emerald-100 text-emerald-700',
+                'Izin': 'bg-amber-100 text-amber-700',
+                'Tidak Hadir': 'bg-rose-100 text-rose-700'
+            };
+            return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${map[status] || 'bg-slate-100 text-slate-600'}">${escapeHtml(status)}</span>`;
+        }
+
+        function getAvatarSvg(role = 'admin', sizeClass = 'w-full h-full') {
+            if (role === 'admin') {
+                return `<svg class="${sizeClass}" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="80" height="80" fill="#DBEAFE"/>
+                    <circle cx="40" cy="31" r="14" fill="#F1C27D"/>
+                    <path d="M26,28 C26,16 54,16 54,28 C48,22 32,22 26,28 Z" fill="#1E293B"/>
+                    <path d="M16,74 C16,55 64,55 64,74 Z" fill="#0c2246"/>
+                    <polygon points="40,56 34,68 46,68" fill="#FFFFFF"/>
+                </svg>`;
+            }
+            return `<svg class="${sizeClass}" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                <rect width="80" height="80" fill="#E0F2FE"/>
+                <path d="M20,38 C20,16 60,16 60,38 L66,70 C50,78 30,78 14,70 Z" fill="#1E293B"/>
+                <circle cx="40" cy="34" r="12" fill="#F1C27D"/>
+                <circle cx="36" cy="33" r="1.4" fill="#1E293B"/>
+                <circle cx="44" cy="33" r="1.4" fill="#1E293B"/>
+                <path d="M36,38 Q40,42 44,38" stroke="#9A3412" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <path d="M18,76 C18,60 62,60 62,76 Z" fill="#0d6efd"/>
+            </svg>`;
+        }
+
+        function renderAvatarMarkup(profile, role, altText) {
+            if (profile && profile.foto) {
+                return `<img src="${profile.foto}" alt="${escapeHtml(altText)}" class="w-full h-full object-cover">`;
+            }
+            return getAvatarSvg(role);
+        }
+
+        function readImageFile(file, onLoaded) {
+            if (!file || !file.type.startsWith('image/')) {
+                showToast('Format Tidak Didukung', 'Pilih file gambar JPG, PNG, atau WebP.', 'warning');
+                return;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('Ukuran Terlalu Besar', 'Maksimal ukuran foto profil 2 MB.', 'warning');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = ev => onLoaded(ev.target.result);
+            reader.readAsDataURL(file);
+        }
+
+        /* =====================================================================
+           3. AUTHENTICATION & NAVIGATION
+           ===================================================================== */
+        document.getElementById('toggle-pwd').addEventListener('click', function () {
+            const inp = document.getElementById('login-password');
+            const icon = this.querySelector('i');
+            const isPwd = inp.type === 'password';
+            inp.type = isPwd ? 'text' : 'password';
+            icon.classList.toggle('fa-eye', !isPwd);
+            icon.classList.toggle('fa-eye-slash', isPwd);
+        });
+
+        document.getElementById('login-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const foundRelawan = db.relawan.find(r => r.email.toLowerCase() === email);
+            if (foundRelawan) {
+                loginAs({ role: 'relawan', relawanId: foundRelawan.id, nama: foundRelawan.nama });
+            } else {
+                loginAs({ role: 'admin', nama: db.adminProfile.nama });
+            }
+        });
+
+        function quickLogin(role) {
+            if (role === 'admin') {
+                loginAs({ role: 'admin', nama: db.adminProfile.nama });
+            } else {
+                const me = db.relawan[0];
+                loginAs({ role: 'relawan', relawanId: me.id, nama: me.nama });
+            }
+        }
+
+        function openGoogleLoginModal() {
+            openModal('Masuk dengan Google', `
+                <div class="space-y-3">
+                    <p class="text-xs text-slate-500">Pilih akun Google simulasi untuk masuk ke <b>RelawanAksi</b>:</p>
+                    <button type="button" onclick="closeModal(); quickLogin('admin');" class="w-full p-3.5 rounded-xl border border-slate-200 hover:border-brand hover:bg-brand-soft/50 flex items-center gap-3 text-left transition">
+                        <div class="w-10 h-10 rounded-full bg-navy text-white flex items-center justify-center font-bold text-sm">A</div>
+                        <div>
+                            <div class="text-sm font-bold text-slate-800">${escapeHtml(db.adminProfile.nama)}</div>
+                            <div class="text-xs text-slate-500">${escapeHtml(db.adminProfile.email)}</div>
+                        </div>
+                    </button>
+                    <button type="button" onclick="closeModal(); quickLogin('relawan');" class="w-full p-3.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 flex items-center gap-3 text-left transition">
+                        <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">SA</div>
+                        <div>
+                            <div class="text-sm font-bold text-slate-800">Siti Aisyah</div>
+                            <div class="text-xs text-slate-500">siti@relawanaksi.id</div>
+                        </div>
+                    </button>
+                </div>
+            `, 'max-w-md');
+        }
+
+        document.addEventListener('click', function (e) {
+            const notifWrap = document.getElementById('notif-dropdown')?.parentElement;
+            const notifDrop = document.getElementById('notif-dropdown');
+            if (notifWrap && notifDrop && !notifWrap.contains(e.target)) notifDrop.classList.add('hidden');
+
+            const profWrap = document.getElementById('profile-dropdown')?.parentElement;
+            const profDrop = document.getElementById('profile-dropdown');
+            if (profWrap && profDrop && !profWrap.contains(e.target)) profDrop.classList.add('hidden');
+        });
+
+        document.getElementById('modal-backdrop').addEventListener('click', function (e) {
+            if (e.target === this) closeModal();
+        });
+
+        function updateHeaderProfileUI() {
+            if (!currentUser) return;
+            const isAdmin = currentUser.role === 'admin';
+            const profile = isAdmin ? db.adminProfile : getCurrentRelawan();
+            currentUser.nama = profile.nama;
+            document.getElementById('header-username').textContent = profile.nama;
+            document.getElementById('header-role').textContent = isAdmin ? 'Koordinator' : 'Relawan';
+            document.getElementById('header-avatar').innerHTML = renderAvatarMarkup(profile, currentUser.role, profile.nama);
+            document.getElementById('profile-dropdown-label').textContent = isAdmin ? 'Pengaturan & Profil' : 'Edit Profil Saya';
+        }
+
+        function toggleProfileMenu() {
+            document.getElementById('notif-dropdown')?.classList.add('hidden');
+            document.getElementById('profile-dropdown').classList.toggle('hidden');
+        }
+
+        function openProfileFromHeader() {
+            document.getElementById('profile-dropdown').classList.add('hidden');
+            if (!currentUser) return;
+            navigateTo(currentUser.role === 'admin' ? 'pengaturan' : 'profil');
+        }
+
+        function loginAs(user) {
+            currentUser = user;
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            document.getElementById('mobile-bottom-nav').classList.remove('hidden');
+            updateHeaderProfileUI();
+            buildNavigation();
+            updateNotifUI();
+            navigateTo('dashboard');
+            showToast('Login Berhasil', `Selamat datang, ${currentUser.nama}!`, 'success');
+        }
+
+        function buildNavigation() {
+            const nav = document.getElementById('sidebar-nav');
+            const badge = document.getElementById('sidebar-role-badge');
+            const bnav = document.getElementById('mobile-bottom-nav');
+
+            const adminItems = [
+                { id: 'dashboard', icon: 'fa-house', label: 'Dashboard' },
+                { id: 'keahlian', icon: 'fa-layer-group', label: 'Keahlian' },
+                { id: 'ketersediaan', icon: 'fa-calendar-check', label: 'Ketersediaan' },
+                { id: 'tugas', icon: 'fa-list-check', label: 'Tugas & Kegiatan' },
+                { id: 'penempatan', icon: 'fa-users-gear', label: 'Penempatan' },
+                { id: 'kehadiran', icon: 'fa-clipboard-user', label: 'Kehadiran' },
+                { id: 'api-docs', icon: 'fa-code', label: 'Dokumentasi API' },
+                { id: 'pengaturan', icon: 'fa-gear', label: 'Pengaturan' }
+            ];
+
+            const relawanItems = [
+                { id: 'dashboard', icon: 'fa-house', label: 'Dashboard' },
+                { id: 'profil', icon: 'fa-user', label: 'Profil Relawan' },
+                { id: 'keahlian-saya', icon: 'fa-star', label: 'Keahlian Saya' },
+                { id: 'ketersediaan-saya', icon: 'fa-calendar-days', label: 'Ketersediaan' },
+                { id: 'daftar-tugas', icon: 'fa-briefcase', label: 'Daftar Tugas' },
+                { id: 'penempatan-saya', icon: 'fa-check-double', label: 'Penempatan' },
+                { id: 'kehadiran-saya', icon: 'fa-clock-rotate-left', label: 'Kehadiran' }
+            ];
+
+            const isAdmin = currentUser.role === 'admin';
+            const items = isAdmin ? adminItems : relawanItems;
+            badge.innerHTML = isAdmin
+                ? '<i class="fa-solid fa-shield-halved"></i><span>Admin / Koordinator</span>'
+                : '<i class="fa-solid fa-hand-holding-heart"></i><span>Relawan</span>';
+
+            nav.innerHTML = items.map(item => `
+                <button type="button" data-nav="${item.id}" onclick="navigateTo('${item.id}'); toggleMobileSidebar(false);" class="nav-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition">
+                    <i class="fa-solid ${item.icon} w-5 text-center"></i>
+                    <span>${item.label}</span>
+                </button>
+            `).join('');
+
+            const mobileItems = isAdmin
+                ? [adminItems[0], adminItems[4], adminItems[5], adminItems[7]]
+                : [relawanItems[0], relawanItems[1], relawanItems[4], relawanItems[5]];
+
+            bnav.innerHTML = `<div class="grid grid-cols-4 gap-1">${mobileItems.map(item => `
+                <button type="button" data-bnav="${item.id}" onclick="navigateTo('${item.id}')" class="bnav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 text-[10px] font-bold transition">
+                    <i class="fa-solid ${item.icon} text-base mb-0.5"></i>
+                    <span class="truncate max-w-full px-1">${item.label.split(' ')[0]}</span>
+                </button>
+            `).join('')}</div>`;
+        }
+
+        function handleLogout() {
+            document.getElementById('profile-dropdown')?.classList.add('hidden');
+            currentUser = null;
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('mobile-bottom-nav').classList.add('hidden');
+            document.getElementById('login-view').classList.remove('hidden');
+            showToast('Logout Berhasil', 'Anda telah keluar dari sistem.', 'info');
+        }
+
+        function navigateTo(pageId) {
+            currentPage = pageId;
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.nav === pageId;
+                btn.classList.toggle('bg-brand', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('shadow-lg', active);
+                btn.classList.toggle('shadow-blue-600/30', active);
+                btn.classList.toggle('text-slate-300', !active);
+            });
+            document.querySelectorAll('.bnav-btn').forEach(btn => {
+                const active = btn.dataset.bnav === pageId;
+                btn.classList.toggle('text-brand', active);
+                btn.classList.toggle('bg-brand-soft', active);
+                btn.classList.toggle('text-slate-500', !active);
+            });
+            renderCurrentPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderCurrentPage() {
+            const container = document.getElementById('page-content');
+            if (currentUser.role === 'admin') {
+                const views = {
+                    dashboard: renderAdminDashboard,
+                    keahlian: renderAdminKeahlian,
+                    ketersediaan: renderAdminKetersediaan,
+                    tugas: renderAdminTugas,
+                    penempatan: renderAdminPenempatan,
+                    kehadiran: renderAdminKehadiran,
+                    'api-docs': renderApiDocs,
+                    pengaturan: renderAdminPengaturan
+                };
+                (views[currentPage] || renderAdminDashboard)(container);
+            } else {
+                const views = {
+                    dashboard: renderRelawanDashboard,
+                    profil: renderRelawanProfil,
+                    'keahlian-saya': renderRelawanKeahlian,
+                    'ketersediaan-saya': renderRelawanKetersediaan,
+                    'daftar-tugas': renderRelawanDaftarTugas,
+                    'penempatan-saya': renderRelawanPenempatan,
+                    'kehadiran-saya': renderRelawanKehadiran
+                };
+                (views[currentPage] || renderRelawanDashboard)(container);
+            }
+        }
+
+        function handleGlobalSearch(query) {
+            const q = query.trim();
+            if (!q || currentUser.role !== 'admin') return;
+            if (currentPage === 'keahlian') renderAdminKeahlian(document.getElementById('page-content'), q);
+            if (currentPage === 'penempatan') renderAdminPenempatan(document.getElementById('page-content'), q);
+        }
+
+        function toggleNotifications() {
+            document.getElementById('profile-dropdown')?.classList.add('hidden');
+            document.getElementById('notif-dropdown').classList.toggle('hidden');
+        }
+
+        function updateNotifUI() {
+            const role = currentUser ? currentUser.role : 'admin';
+            const list = db.notifikasi.filter(n => n.role === role);
+            const unread = list.filter(n => !n.read).length;
+            const badge = document.getElementById('notif-badge');
+            badge.textContent = unread;
+            badge.classList.toggle('hidden', unread === 0);
+
+            document.getElementById('notif-list').innerHTML = list.length ? list.map(n => `
+                <div class="p-2.5 rounded-xl hover:bg-slate-50 transition ${!n.read ? 'bg-blue-50/50' : ''}">
+                    <div class="text-xs text-slate-700 font-medium">${escapeHtml(n.text)}</div>
+                    <div class="text-[10px] text-slate-400 mt-1">${escapeHtml(n.time)}</div>
+                </div>
+            `).join('') : '<div class="text-xs text-slate-400 text-center py-4">Tidak ada notifikasi.</div>';
+        }
+
+        function markAllNotifRead() {
+            db.notifikasi.forEach(n => { if (n.role === currentUser.role) n.read = true; });
+            saveDB();
+            updateNotifUI();
+            showToast('Selesai', 'Semua notifikasi ditandai sudah dibaca.', 'info');
+        }
+
+        /* =====================================================================
+           4. ADMIN VIEWS
+           ===================================================================== */
+        function renderAdminDashboard(container) {
+            const totalRelawanDisplay = 115 + db.relawan.length;
+            const kegiatanAktif = db.kegiatan.length + 1;
+            const totalPenempatan = 94 + db.penempatan.length;
+            const hadirCount = db.kehadiran.filter(k => k.status === 'Hadir').length;
+            const pctHadir = db.kehadiran.length ? Math.max(85, Math.round((hadirCount / db.kehadiran.length) * 100)) : 85;
+
+            const kpiCards = [
+                { label: 'Total Relawan', val: totalRelawanDisplay, delta: '12%', icon: 'fa-users', color: 'bg-blue-100 text-brand' },
+                { label: 'Kegiatan Aktif', val: kegiatanAktif, delta: '1%', icon: 'fa-calendar-check', color: 'bg-emerald-100 text-emerald-600' },
+                { label: 'Penempatan', val: totalPenempatan, delta: '8%', icon: 'fa-check-to-slot', color: 'bg-amber-100 text-amber-600' },
+                { label: 'Kehadiran Hari Ini', val: `${pctHadir}%`, delta: '5%', icon: 'fa-user-check', color: 'bg-violet-100 text-violet-600' }
+            ];
+
+            container.innerHTML = `
+                <div class="mb-6">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Halo, ${escapeHtml(db.adminProfile.nama)}!</h1>
+                    <p class="text-slate-500 text-sm mt-1">Selamat datang di Sistem Informasi Penempatan Relawan <span class="font-semibold text-brand">RelawanAksi</span> 👋</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 mb-6">
+                    ${kpiCards.map(c => `
+                        <div class="soft-card p-5 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">${c.label}</p>
+                                <div class="flex items-baseline gap-2 mt-1">
+                                    <span class="text-3xl font-extrabold text-slate-900">${c.val}</span>
+                                    <span class="text-xs font-bold text-emerald-600"><i class="fa-solid fa-arrow-up text-[10px]"></i> ${c.delta}</span>
+                                </div>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl ${c.color} flex items-center justify-center text-xl">
+                                <i class="fa-solid ${c.icon}"></i>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-5 soft-card p-5 flex flex-col">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-base font-extrabold text-slate-900">Kegiatan Terbaru</h2>
+                            <button type="button" onclick="navigateTo('tugas')" class="text-xs font-bold text-brand hover:underline flex items-center gap-1">
+                                Lihat Semua <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </button>
+                        </div>
+                        <div class="space-y-3 flex-1">
+                            ${db.kegiatan.slice(0, 4).map((k, idx) => {
+                                const colors = ['bg-blue-100 text-brand', 'bg-rose-100 text-rose-600', 'bg-emerald-100 text-emerald-600', 'bg-indigo-100 text-indigo-600'];
+                                const icons = ['fa-water', 'fa-droplet', 'fa-hands-holding-child', 'fa-laptop-code'];
+                                return `
+                                    <div class="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 transition">
+                                        ${k.foto
+                                            ? `<img src="${k.foto}" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('div'),{className:'w-12 h-12 rounded-xl ${colors[idx % colors.length]} flex items-center justify-center shrink-0 text-lg',innerHTML:'<i class=\"fa-solid ${icons[idx % icons.length]}\"></i>'}));" alt="${escapeHtml(k.nama)}" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200">`
+                                            : `<div class="w-12 h-12 rounded-xl ${colors[idx % colors.length]} flex items-center justify-center shrink-0 text-lg"><i class="fa-solid ${icons[idx % icons.length]}"></i></div>`
+                                        }
+                                        <div class="flex-1 min-w-0">
+                                            <div class="text-sm font-bold text-slate-800 truncate">${escapeHtml(k.nama)}</div>
+                                            <div class="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
+                                                <i class="fa-regular fa-calendar"></i> ${escapeHtml(k.tanggal)}
+                                            </div>
+                                        </div>
+                                        <div>${statusBadge(k.status)}</div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 soft-card p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 class="text-base font-extrabold text-slate-900">Statistik Relawan</h2>
+                                <p class="text-xs text-slate-500">Pertumbuhan partisipasi relawan aktif (Jul - Des 2026)</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-navy text-white text-xs font-bold">${totalRelawanDisplay} Relawan</span>
+                        </div>
+                        <div class="h-64 w-full">
+                            <canvas id="volunteerChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const ctx = document.getElementById('volunteerChart').getContext('2d');
+            if (volunteerChartInstance) volunteerChartInstance.destroy();
+            const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+            gradient.addColorStop(0, 'rgba(29, 99, 220, 0.30)');
+            gradient.addColorStop(1, 'rgba(29, 99, 220, 0.01)');
+
+            volunteerChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                    datasets: [{
+                        label: 'Jumlah Relawan',
+                        data: [55, 72, 68, 92, 85, totalRelawanDisplay],
+                        borderColor: '#1D63DC',
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#1D63DC',
+                        pointBorderColor: '#FFFFFF',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#F1F5F9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function renderAdminKeahlian(container, searchQuery = '') {
+            const q = searchQuery.toLowerCase();
+            const filtered = db.keahlian.filter(k => k.nama.toLowerCase().includes(q) || k.deskripsi.toLowerCase().includes(q));
+
+            container.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+                            <i class="fa-solid fa-layer-group text-brand"></i> Data Keahlian
+                        </h1>
+                        <p class="text-slate-500 text-sm mt-1">Kelola daftar keahlian relawan untuk mendukung pencocokan otomatis (Smart Matching).</p>
+                    </div>
+                    <button type="button" onclick="openSkillModal()" class="bg-brand hover:bg-brand-hover text-white font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 text-sm shrink-0">
+                        <i class="fa-solid fa-plus"></i> Tambah Keahlian
+                    </button>
+                </div>
+
+                <div class="soft-card p-4 sm:p-5">
+                    <div class="relative mb-4 max-w-md">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fa-solid fa-magnifying-glass text-sm"></i></span>
+                        <input type="text" value="${escapeHtml(searchQuery)}" oninput="renderAdminKeahlian(document.getElementById('page-content'), this.value)" placeholder="Cari keahlian..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand outline-none text-sm">
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider bg-slate-50/70">
+                                    <th class="py-3.5 px-4 rounded-tl-xl w-14">No</th>
+                                    <th class="py-3.5 px-4">Nama Keahlian</th>
+                                    <th class="py-3.5 px-4">Deskripsi</th>
+                                    <th class="py-3.5 px-4 text-center">Jml Relawan</th>
+                                    <th class="py-3.5 px-4 text-right rounded-tr-xl w-32">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                ${filtered.length ? filtered.map((k, idx) => {
+                                    const countRel = db.relawan.filter(r => r.keahlianIds.includes(k.id)).length;
+                                    return `
+                                    <tr class="hover:bg-blue-50/30 transition">
+                                        <td class="py-3.5 px-4 text-slate-500 font-medium">${idx + 1}</td>
+                                        <td class="py-3.5 px-4 font-bold text-slate-800">${escapeHtml(k.nama)}</td>
+                                        <td class="py-3.5 px-4 text-slate-600">${escapeHtml(k.deskripsi)}</td>
+                                        <td class="py-3.5 px-4 text-center"><span class="px-2.5 py-1 rounded-full bg-brand-soft text-brand text-xs font-bold">${countRel} Relawan</span></td>
+                                        <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                                            <button type="button" onclick="openSkillModal(${k.id})" title="Edit" class="w-8 h-8 rounded-lg bg-brand hover:bg-brand-hover text-white inline-flex items-center justify-center transition"><i class="fa-solid fa-pen text-xs"></i></button>
+                                            <button type="button" onclick="deleteSkill(${k.id})" title="Hapus" class="w-8 h-8 rounded-lg bg-rose-500 hover:bg-rose-600 text-white inline-flex items-center justify-center transition"><i class="fa-solid fa-trash text-xs"></i></button>
+                                        </td>
+                                    </tr>`;
+                                }).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-400">Tidak ada data keahlian ditemukan.</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openSkillModal(id = null) {
+            const skill = id ? db.keahlian.find(k => k.id === id) : { nama: '', deskripsi: '' };
+            openModal(id ? 'Edit Keahlian' : 'Tambah Keahlian Baru', `
+                <form id="skill-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nama Keahlian</label>
+                        <input id="sk-nama" type="text" required value="${escapeHtml(skill.nama)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Deskripsi</label>
+                        <textarea id="sk-desc" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand outline-none text-sm">${escapeHtml(skill.deskripsi)}</textarea>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-brand text-white font-semibold text-sm hover:bg-brand-hover">Simpan</button>
+                    </div>
+                </form>
+            `);
+
+            document.getElementById('skill-form').onsubmit = function (e) {
+                e.preventDefault();
+                const nama = document.getElementById('sk-nama').value.trim();
+                const deskripsi = document.getElementById('sk-desc').value.trim();
+                if (id) {
+                    const target = db.keahlian.find(k => k.id === id);
+                    target.nama = nama;
+                    target.deskripsi = deskripsi;
+                    showToast('Berhasil Diubah', `Keahlian "${nama}" telah diperbarui.`, 'success');
+                } else {
+                    const nextId = db.keahlian.length ? Math.max(...db.keahlian.map(k => k.id)) + 1 : 1;
+                    db.keahlian.push({ id: nextId, nama, deskripsi });
+                    showToast('Berhasil Ditambah', `Keahlian "${nama}" berhasil disimpan.`, 'success');
+                }
+                saveDB();
+                closeModal();
+                renderAdminKeahlian(document.getElementById('page-content'));
+            };
+        }
+
+        function deleteSkill(id) {
+            const skill = db.keahlian.find(k => k.id === id);
+            db.keahlian = db.keahlian.filter(k => k.id !== id);
+            saveDB();
+            showToast('Terhapus', `Keahlian "${skill ? skill.nama : ''}" berhasil dihapus.`, 'warning');
+            renderAdminKeahlian(document.getElementById('page-content'));
+        }
+
+        function renderAdminKetersediaan(container) {
+            container.innerHTML = `
+                <div class="mb-6">
+                    <h1 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+                        <i class="fa-solid fa-calendar-check text-brand"></i> Manajemen Ketersediaan Relawan
+                    </h1>
+                    <p class="text-slate-500 text-sm mt-1">Pantau jadwal kosong relawan dan deteksi otomatis bentrok penempatan.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${db.relawan.map(r => {
+                        const assignments = db.penempatan.filter(p => p.relawanId === r.id && p.status !== 'Ditolak');
+                        const hasConflict = assignments.some(p => hasScheduleConflict(r.id, p.kegiatanId));
+                        return `
+                        <div class="soft-card p-5">
+                            <div class="flex items-start justify-between gap-3 mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-full bg-brand-soft text-brand font-bold flex items-center justify-center overflow-hidden">
+                                        ${r.foto ? `<img src="${r.foto}" alt="${escapeHtml(r.nama)}" class="w-full h-full object-cover">` : escapeHtml(r.nama.split(' ').map(n => n[0]).join('').substring(0, 2))}
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-slate-800">${escapeHtml(r.nama)}</div>
+                                        <div class="text-xs text-slate-500">${escapeHtml(r.email)}</div>
+                                    </div>
+                                </div>
+                                ${hasConflict
+                                    ? `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation"></i> Bentrok Jadwal</span>`
+                                    : `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-check"></i> Aman</span>`
+                                }
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-3 text-xs space-y-1.5 mb-3">
+                                <div class="flex justify-between"><span class="text-slate-500 font-semibold">Hari Tersedia:</span><span class="font-bold text-slate-700">${escapeHtml(r.ketersediaan.hari.join(', '))}</span></div>
+                                <div class="flex justify-between"><span class="text-slate-500 font-semibold">Jam Tersedia:</span><span class="font-bold text-slate-700">${escapeHtml(r.ketersediaan.jam)}</span></div>
+                                <div class="flex justify-between"><span class="text-slate-500 font-semibold">Tugas Aktif:</span><span class="font-bold text-brand">${assignments.length} Penugasan</span></div>
+                            </div>
+                            <button type="button" onclick="openEditAvailModal(${r.id})" class="w-full py-2 rounded-xl border border-slate-200 hover:border-brand hover:text-brand text-xs font-bold transition">
+                                <i class="fa-regular fa-pen-to-square mr-1"></i> Ubah Jadwal Ketersediaan
+                            </button>
+                        </div>`;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function openEditAvailModal(relawanId) {
+            const r = getRelawanById(relawanId);
+            const allDays = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+            openModal(`Atur Jadwal: ${r.nama}`, `
+                <form id="avail-form" class="space-y-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        ${allDays.map(d => `
+                            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer text-xs font-semibold">
+                                <input type="checkbox" name="hari" value="${d}" ${r.ketersediaan.hari.includes(d) ? 'checked' : ''} class="rounded text-brand focus:ring-brand">
+                                <span>${d}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Jam Tersedia</label>
+                        <input id="av-jam" type="text" value="${escapeHtml(r.ketersediaan.jam)}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand outline-none text-sm">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-brand text-white font-semibold text-sm">Simpan Jadwal</button>
+                    </div>
+                </form>
+            `);
+
+            document.getElementById('avail-form').onsubmit = function (e) {
+                e.preventDefault();
+                const checked = Array.from(document.querySelectorAll('input[name="hari"]:checked')).map(i => i.value);
+                r.ketersediaan.hari = checked.length ? checked : ['Sabtu'];
+                r.ketersediaan.jam = document.getElementById('av-jam').value.trim();
+                saveDB();
+                closeModal();
+                showToast('Jadwal Diperbarui', `Ketersediaan ${r.nama} berhasil disimpan.`, 'success');
+                renderAdminKetersediaan(document.getElementById('page-content'));
+            };
+        }
+
+        function renderAdminTugas(container) {
+            container.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+                            <i class="fa-solid fa-list-check text-brand"></i> Tugas &amp; Kegiatan Sosial
+                        </h1>
+                        <p class="text-slate-500 text-sm mt-1">Buat kegiatan baru, tentukan lokasi, keahlian dibutuhkan, dan kuota relawan.</p>
+                    </div>
+                    <button type="button" onclick="openTaskModal()" class="bg-brand hover:bg-brand-hover text-white font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-solid fa-plus"></i> Buat Kegiatan Baru
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    ${db.kegiatan.map(k => {
+                        const placed = db.penempatan.filter(p => p.kegiatanId === k.id && p.status !== 'Ditolak').length;
+                        return `
+                        <div class="soft-card overflow-hidden flex flex-col justify-between gap-4">
+                            ${k.foto ? `<img src="${k.foto}" onerror="this.onerror=null;this.remove();" alt="${escapeHtml(k.nama)}" class="w-full h-44 object-cover border-b border-slate-100">` : ''}
+                            <div class="p-5 pb-0">
+                                <div class="flex items-start justify-between gap-2 mb-2">
+                                    <h3 class="text-lg font-extrabold text-slate-900">${escapeHtml(k.nama)}</h3>
+                                    ${statusBadge(k.status)}
+                                </div>
+                                <div class="text-xs font-semibold text-brand bg-brand-soft inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg mb-3">
+                                    <i class="fa-solid fa-briefcase"></i> Tugas: ${escapeHtml(k.tugas)}
+                                </div>
+                                <div class="space-y-1.5 text-xs text-slate-600">
+                                    <div><i class="fa-solid fa-location-dot w-5 text-slate-400"></i> ${escapeHtml(k.lokasi)}</div>
+                                    <div><i class="fa-regular fa-calendar w-5 text-slate-400"></i> ${escapeHtml(k.hari)}, ${escapeHtml(k.tanggal)} (${escapeHtml(k.jam)})</div>
+                                    <div><i class="fa-solid fa-star w-5 text-amber-400"></i> Keahlian: <span class="font-bold text-slate-800">${escapeHtml(getSkillName(k.keahlianId))}</span></div>
+                                    <div><i class="fa-solid fa-users w-5 text-slate-400"></i> Kuota Terisi: <span class="font-bold text-slate-800">${placed} / ${k.kuota} Relawan</span></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 px-5 pb-5 pt-3 border-t border-slate-100">
+                                <button type="button" onclick="openSmartMatchModal(${k.id})" class="flex-1 bg-navy hover:bg-navy-light text-white text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i> Smart Matching
+                                </button>
+                                <button type="button" onclick="deleteKegiatan(${k.id})" class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition" title="Hapus">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function openTaskModal() {
+            openModal('Buat Kegiatan & Tugas Baru', `
+                <form id="task-form" class="space-y-3.5">
+                    <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nama Kegiatan</label><input id="tk-nama" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none text-sm"></div>
+                    <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nama Tugas</label><input id="tk-tugas" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none text-sm"></div>
+                    <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Lokasi</label><input id="tk-lokasi" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none text-sm"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tanggal</label><input id="tk-tgl" type="date" required value="2027-01-09" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none text-sm"></div>
+                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Hari</label><select id="tk-hari" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none text-sm"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option selected>Sabtu</option><option>Minggu</option></select></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Keahlian Dibutuhkan</label><select id="tk-skill" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none text-sm">${db.keahlian.map(k => `<option value="${k.id}">${escapeHtml(k.nama)}</option>`).join('')}</select></div>
+                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Kuota Relawan</label><input id="tk-kuota" type="number" min="1" value="5" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none text-sm"></div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-brand text-white font-semibold text-sm">Simpan Kegiatan</button>
+                    </div>
+                </form>
+            `);
+
+            document.getElementById('task-form').onsubmit = function (e) {
+                e.preventDefault();
+                const nextId = db.kegiatan.length ? Math.max(...db.kegiatan.map(k => k.id)) + 1 : 1;
+                db.kegiatan.push({
+                    id: nextId,
+                    nama: document.getElementById('tk-nama').value.trim(),
+                    tugas: document.getElementById('tk-tugas').value.trim(),
+                    lokasi: document.getElementById('tk-lokasi').value.trim(),
+                    tanggal: document.getElementById('tk-tgl').value,
+                    hari: document.getElementById('tk-hari').value,
+                    jam: '08:00 - 15:00',
+                    keahlianId: Number(document.getElementById('tk-skill').value),
+                    kuota: Number(document.getElementById('tk-kuota').value),
+                    status: 'Aktif',
+                    foto: null
+                });
+                saveDB();
+                closeModal();
+                showToast('Berhasil', 'Kegiatan & tugas baru berhasil dibuat.', 'success');
+                renderAdminTugas(document.getElementById('page-content'));
+            };
+        }
+
+        function deleteKegiatan(id) {
+            db.kegiatan = db.kegiatan.filter(k => k.id !== id);
+            db.penempatan = db.penempatan.filter(p => p.kegiatanId !== id);
+            saveDB();
+            showToast('Terhapus', 'Kegiatan berhasil dihapus.', 'warning');
+            renderAdminTugas(document.getElementById('page-content'));
+        }
+
+        function renderAdminPenempatan(container, searchName = '', filterKegiatan = 'all', filterStatus = 'all') {
+            let list = db.penempatan.map(p => ({ ...p, relawan: getRelawanById(p.relawanId), kegiatan: getKegiatanById(p.kegiatanId) }))
+                .filter(item => item.relawan && item.kegiatan);
+            if (searchName) list = list.filter(i => i.relawan.nama.toLowerCase().includes(searchName.toLowerCase()));
+            if (filterKegiatan !== 'all') list = list.filter(i => i.kegiatanId === Number(filterKegiatan));
+            if (filterStatus !== 'all') list = list.filter(i => i.status === filterStatus);
+
+            container.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5"><i class="fa-solid fa-users-gear text-brand"></i> Penempatan Relawan</h1>
+                        <p class="text-slate-500 text-sm mt-1">Gunakan <b>Smart Matching</b> untuk mencocokkan keahlian dan jadwal relawan secara otomatis.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="openSmartMatchModal(${db.kegiatan[0] ? db.kegiatan[0].id : 1})" class="bg-navy hover:bg-navy-light text-white font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 text-sm shadow">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i> Smart Matching
+                        </button>
+                        <button type="button" onclick="openManualPlacementModal()" class="bg-brand hover:bg-brand-hover text-white font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 text-sm shadow-md shadow-blue-500/20">
+                            <i class="fa-solid fa-plus"></i> Buat Penempatan
+                        </button>
+                    </div>
+                </div>
+
+                <div class="soft-card p-4 sm:p-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-5">
+                        <input id="pf-search" type="text" value="${escapeHtml(searchName)}" placeholder="Cari nama relawan..." class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none text-sm">
+                        <select id="pf-keg" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 outline-none text-sm">
+                            <option value="all">Semua Kegiatan</option>
+                            ${db.kegiatan.map(k => `<option value="${k.id}" ${filterKegiatan == k.id ? 'selected' : ''}>${escapeHtml(k.nama)}</option>`).join('')}
+                        </select>
+                        <select id="pf-stat" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 outline-none text-sm">
+                            <option value="all">Semua Status</option>
+                            ${['Ditempatkan', 'Menunggu', 'Selesai', 'Ditolak'].map(st => `<option value="${st}" ${filterStatus === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
+                        <button type="button" onclick="applyPlacementFilter()" class="bg-navy hover:bg-navy-light text-white font-bold rounded-xl px-4 py-2.5 text-sm transition">Cari</button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider bg-slate-50/70">
+                                    <th class="py-3.5 px-4 w-12">No</th>
+                                    <th class="py-3.5 px-4">Nama Relawan</th>
+                                    <th class="py-3.5 px-4">Kegiatan</th>
+                                    <th class="py-3.5 px-4">Tugas</th>
+                                    <th class="py-3.5 px-4">Status</th>
+                                    <th class="py-3.5 px-4 text-right w-40">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                ${list.length ? list.map((item, idx) => `
+                                <tr class="hover:bg-blue-50/30 transition">
+                                    <td class="py-3.5 px-4 text-slate-500">${idx + 1}</td>
+                                    <td class="py-3.5 px-4 font-bold text-slate-800">${escapeHtml(item.relawan.nama)}</td>
+                                    <td class="py-3.5 px-4 text-slate-600">${escapeHtml(item.kegiatan.nama)}</td>
+                                    <td class="py-3.5 px-4 text-slate-600">${escapeHtml(item.tugas)}</td>
+                                    <td class="py-3.5 px-4">${statusBadge(item.status)}</td>
+                                    <td class="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
+                                        <button type="button" onclick="cyclePlacementStatus(${item.id})" title="Ubah Status" class="px-2.5 h-8 rounded-lg bg-brand hover:bg-brand-hover text-white inline-flex items-center justify-center text-xs font-semibold gap-1"><i class="fa-solid fa-arrows-rotate"></i></button>
+                                        <button type="button" onclick="deletePlacement(${item.id})" title="Hapus" class="w-8 h-8 rounded-lg bg-rose-500 hover:bg-rose-600 text-white inline-flex items-center justify-center"><i class="fa-solid fa-trash text-xs"></i></button>
+                                    </td>
+                                </tr>`).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-400">Tidak ada data penempatan sesuai filter.</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function applyPlacementFilter() {
+            renderAdminPenempatan(
+                document.getElementById('page-content'),
+                document.getElementById('pf-search').value,
+                document.getElementById('pf-keg').value,
+                document.getElementById('pf-stat').value
+            );
+        }
+
+        function cyclePlacementStatus(id) {
+            const order = ['Menunggu', 'Ditempatkan', 'Selesai', 'Ditolak'];
+            const p = db.penempatan.find(item => item.id === id);
+            p.status = order[(order.indexOf(p.status) + 1) % order.length];
+            saveDB();
+            showToast('Status Diubah', `Status penempatan kini: ${p.status}.`, 'success');
+            renderAdminPenempatan(document.getElementById('page-content'));
+        }
+
+        function deletePlacement(id) {
+            db.penempatan = db.penempatan.filter(p => p.id !== id);
+            saveDB();
+            showToast('Terhapus', 'Data penempatan berhasil dihapus.', 'warning');
+            renderAdminPenempatan(document.getElementById('page-content'));
+        }
+
+        function openManualPlacementModal() {
+            openModal('Buat Penempatan Relawan', `
+                <form id="mp-form" class="space-y-4">
+                    <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Pilih Relawan</label><select id="mp-rel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">${db.relawan.map(r => `<option value="${r.id}">${escapeHtml(r.nama)}</option>`).join('')}</select></div>
+                    <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Pilih Kegiatan</label><select id="mp-keg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">${db.kegiatan.map(k => `<option value="${k.id}">${escapeHtml(k.nama)} (${escapeHtml(k.hari)}, ${escapeHtml(k.tanggal)})</option>`).join('')}</select></div>
+                    <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tugas</label><input id="mp-tugas" type="text" required value="Tim Lapangan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"></div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-brand text-white font-semibold text-sm">Tempatkan</button>
+                    </div>
+                </form>
+            `);
+
+            document.getElementById('mp-form').onsubmit = function (e) {
+                e.preventDefault();
+                addPlacementRecord(Number(document.getElementById('mp-rel').value), Number(document.getElementById('mp-keg').value), document.getElementById('mp-tugas').value.trim());
+                closeModal();
+                renderAdminPenempatan(document.getElementById('page-content'));
+            };
+        }
+
+        function addPlacementRecord(relId, kegId, tugas) {
+            const nextId = db.penempatan.length ? Math.max(...db.penempatan.map(p => p.id)) + 1 : 1;
+            const rel = getRelawanById(relId);
+            const keg = getKegiatanById(kegId);
+            db.penempatan.push({
+                id: nextId, relawanId: relId, kegiatanId: kegId,
+                tugas: tugas || keg.tugas, status: 'Ditempatkan', tanggalBuat: new Date().toISOString().slice(0, 10)
+            });
+            db.notifikasi.unshift({
+                id: Date.now(), role: 'relawan',
+                text: `Tugas Baru: Anda ditempatkan pada "${keg.nama}" sebagai ${tugas || keg.tugas}.`,
+                read: false, time: 'Baru saja'
+            });
+            saveDB();
+            updateNotifUI();
+            showToast('Penempatan Berhasil!', `${rel.nama} ditempatkan pada ${keg.nama}.`, 'success');
+        }
+
+        function openSmartMatchModal(kegiatanId) {
+            const keg = getKegiatanById(kegiatanId) || db.kegiatan[0];
+            const candidates = db.relawan.map(r => {
+                const skillMatch = r.keahlianIds.includes(keg.keahlianId);
+                const dayMatch = r.ketersediaan.hari.includes(keg.hari);
+                const conflict = hasScheduleConflict(r.id, keg.id);
+                const alreadyPlaced = db.penempatan.some(p => p.relawanId === r.id && p.kegiatanId === keg.id);
+                let score = (skillMatch ? 60 : 0) + (dayMatch ? 35 : 0) + (!conflict ? 5 : 0) - (conflict ? 40 : 0);
+                return { ...r, skillMatch, dayMatch, conflict, alreadyPlaced, score: Math.max(0, score) };
+            }).sort((a, b) => b.score - a.score);
+
+            openModal(`Smart Matching: ${keg.nama}`, `
+                <div class="mb-4 p-3 rounded-xl bg-blue-50 border border-blue-100 text-xs text-slate-700 space-y-1">
+                    <div><b>Kegiatan:</b> ${escapeHtml(keg.nama)} — ${escapeHtml(keg.tugas)}</div>
+                    <div><b>Keahlian Dibutuhkan:</b> <span class="font-bold text-brand">${escapeHtml(getSkillName(keg.keahlianId))}</span></div>
+                    <div><b>Jadwal:</b> ${escapeHtml(keg.hari)}, ${escapeHtml(keg.tanggal)} (${escapeHtml(keg.jam)})</div>
+                </div>
+                <div class="space-y-2.5">
+                    ${candidates.map(c => `
+                        <div class="p-3.5 rounded-xl border ${c.score >= 90 ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200'} flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                                    ${escapeHtml(c.nama)}
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${c.score >= 90 ? 'bg-emerald-600 text-white' : c.score >= 60 ? 'bg-amber-500 text-white' : 'bg-slate-400 text-white'}">${c.score}% Cocok</span>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5 mt-1.5 text-[11px]">
+                                    <span class="${c.skillMatch ? 'text-emerald-700' : 'text-rose-600'} font-semibold"><i class="fa-solid ${c.skillMatch ? 'fa-check' : 'fa-xmark'}"></i> Keahlian</span>
+                                    <span class="${c.dayMatch ? 'text-emerald-700' : 'text-amber-600'} font-semibold"><i class="fa-solid ${c.dayMatch ? 'fa-check' : 'fa-clock'}"></i> Hari ${escapeHtml(keg.hari)}</span>
+                                    ${c.conflict ? `<span class="text-rose-600 font-bold"><i class="fa-solid fa-triangle-exclamation"></i> Bentrok</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="shrink-0">
+                                ${c.alreadyPlaced
+                                    ? `<span class="text-xs font-bold text-slate-400">Sudah Ada</span>`
+                                    : `<button type="button" data-match-rel="${c.id}" data-match-keg="${keg.id}" class="smart-pick-btn px-3 py-1.5 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-bold">Pilih</button>`
+                                }
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `, 'max-w-xl');
+
+            document.querySelectorAll('.smart-pick-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    addPlacementRecord(Number(btn.dataset.matchRel), Number(btn.dataset.matchKeg), keg.tugas);
+                    closeModal();
+                    navigateTo('penempatan');
+                });
+            });
+        }
+
+        function renderAdminKehadiran(container) {
+            const total = db.kehadiran.length;
+            const hadir = db.kehadiran.filter(k => k.status === 'Hadir').length;
+            const pct = total ? Math.round((hadir / total) * 100) : 0;
+
+            container.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5"><i class="fa-solid fa-clipboard-user text-brand"></i> Manajemen Kehadiran</h1>
+                        <p class="text-slate-500 text-sm mt-1">Rekap absensi relawan per kegiatan dan unduh laporan PDF siap cetak.</p>
+                    </div>
+                    <button type="button" onclick="window.print()" class="no-print bg-navy hover:bg-navy-light text-white font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 text-sm shadow">
+                        <i class="fa-solid fa-file-pdf text-rose-400"></i> Cetak Laporan / PDF
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+                    <div class="soft-card p-4"><div class="text-xs text-slate-500 font-semibold">Total Catatan</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${total}</div></div>
+                    <div class="soft-card p-4"><div class="text-xs text-slate-500 font-semibold">Total Hadir</div><div class="text-2xl font-extrabold text-emerald-600 mt-1">${hadir}</div></div>
+                    <div class="soft-card p-4"><div class="text-xs text-slate-500 font-semibold">Persentase Kehadiran</div><div class="text-2xl font-extrabold text-brand mt-1">${pct}%</div></div>
+                </div>
+
+                <div class="soft-card p-5 overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs font-bold text-slate-500 uppercase bg-slate-50/70">
+                                <th class="py-3 px-4">No</th><th class="py-3 px-4">Nama Relawan</th><th class="py-3 px-4">Kegiatan</th><th class="py-3 px-4">Tanggal</th><th class="py-3 px-4">Status</th><th class="py-3 px-4 no-print text-right">Ubah Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm">
+                            ${db.kehadiran.map((a, i) => {
+                                const r = getRelawanById(a.relawanId);
+                                const k = getKegiatanById(a.kegiatanId);
+                                return `<tr>
+                                    <td class="py-3 px-4 text-slate-500">${i + 1}</td>
+                                    <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(r ? r.nama : '-')}</td>
+                                    <td class="py-3 px-4 text-slate-600">${escapeHtml(k ? k.nama : '-')}</td>
+                                    <td class="py-3 px-4 text-slate-500">${escapeHtml(a.tanggal)}</td>
+                                    <td class="py-3 px-4">${statusBadge(a.status)}</td>
+                                    <td class="py-3 px-4 no-print text-right">
+                                        <select onchange="updateAttendance(${a.id}, this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold outline-none">
+                                            ${['Hadir', 'Izin', 'Tidak Hadir'].map(st => `<option value="${st}" ${a.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                                        </select>
+                                    </td>
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function updateAttendance(id, status) {
+            const item = db.kehadiran.find(a => a.id === id);
+            if (item) {
+                item.status = status;
+                saveDB();
+                showToast('Kehadiran Diperbarui', `Status diubah menjadi ${status}.`, 'success');
+                renderAdminKehadiran(document.getElementById('page-content'));
+            }
+        }
+
+        const API_ENDPOINTS = [
+            { method: 'POST', path: '/api/auth/login', desc: 'Autentikasi pengguna (Admin / Relawan) mengembalikan JWT' },
+            { method: 'POST', path: '/api/auth/logout', desc: 'Mengakhiri sesi login aktif' },
+            { method: 'GET', path: '/api/relawan', desc: 'Menampilkan seluruh data relawan terdaftar' },
+            { method: 'POST', path: '/api/relawan', desc: 'Menyimpan data relawan baru' },
+            { method: 'PUT', path: '/api/relawan/:id', desc: 'Memperbarui profil & kontak relawan' },
+            { method: 'DELETE', path: '/api/relawan/:id', desc: 'Menghapus data relawan' },
+            { method: 'GET', path: '/api/keahlian', desc: 'Menampilkan daftar keahlian sistem' },
+            { method: 'POST', path: '/api/keahlian', desc: 'Menambahkan keahlian baru' },
+            { method: 'PUT', path: '/api/keahlian/:id', desc: 'Memperbarui nama/deskripsi keahlian' },
+            { method: 'DELETE', path: '/api/keahlian/:id', desc: 'Menghapus keahlian yang tidak terpakai' },
+            { method: 'GET', path: '/api/ketersediaan', desc: 'Melihat jadwal kosong semua relawan' },
+            { method: 'PUT', path: '/api/ketersediaan/:id', desc: 'Mengatur hari dan jam ketersediaan relawan' },
+            { method: 'GET', path: '/api/kegiatan', desc: 'Menampilkan daftar kegiatan sosial & tugas' },
+            { method: 'POST', path: '/api/kegiatan', desc: 'Membuat kegiatan & kebutuhan relawan baru' },
+            { method: 'GET', path: '/api/penempatan', desc: 'Menampilkan riwayat penempatan relawan' },
+            { method: 'POST', path: '/api/penempatan/match', desc: 'Menjalankan Smart Matching keahlian & jadwal' },
+            { method: 'GET', path: '/api/kehadiran', desc: 'Menampilkan rekap kehadiran relawan' }
+        ];
+
+        function renderApiDocs(container, activeTab = 'endpoint') {
+            const methodColor = { GET: 'bg-emerald-500 text-white', POST: 'bg-blue-600 text-white', PUT: 'bg-amber-500 text-white', DELETE: 'bg-rose-500 text-white' };
+
+            const tabContent = activeTab === 'endpoint'
+                ? `<div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-200 text-xs font-bold text-slate-500 uppercase bg-slate-50/70"><th class="py-3 px-4 w-24">Metode</th><th class="py-3 px-4">Endpoint</th><th class="py-3 px-4">Deskripsi</th><th class="py-3 px-4 text-right">Uji</th></tr></thead><tbody class="divide-y divide-slate-100 text-sm">${API_ENDPOINTS.map(ep => `<tr><td class="py-2.5 px-4"><span class="px-2.5 py-1 rounded-md text-[11px] font-bold ${methodColor[ep.method]}">${ep.method}</span></td><td class="py-2.5 px-4 font-mono text-xs font-bold text-slate-800">${ep.path}</td><td class="py-2.5 px-4 text-xs text-slate-600">${escapeHtml(ep.desc)}</td><td class="py-2.5 px-4 text-right"><button type="button" onclick="simulateApiCall('${ep.method}', '${ep.path}')" class="px-2.5 py-1 rounded-lg bg-brand-soft hover:bg-brand text-brand hover:text-white text-xs font-bold transition">Try It</button></td></tr>`).join('')}</tbody></table></div>`
+                : activeTab === 'request'
+                    ? `<pre class="bg-navy text-blue-100 p-5 rounded-xl text-xs overflow-x-auto leading-relaxed">// POST /api/penempatan/match\n{\n  "kegiatan_id": 1,\n  "keahlian_dibutuhkan_id": 2,\n  "hari": "Sabtu",\n  "min_skor_kecocokan": 70\n}</pre>`
+                    : `<pre class="bg-navy text-emerald-300 p-5 rounded-xl text-xs overflow-x-auto leading-relaxed">// HTTP 200 OK\n{\n  "success": true,\n  "total_kandidat": ${db.relawan.length},\n  "data": [{ "relawan_id": 1, "nama": "Siti Aisyah", "skor_kecocokan": 100 }]\n}</pre>`;
+
+            container.innerHTML = `
+                <div class="mb-6"><h1 class="text-2xl font-extrabold text-slate-900">Dokumentasi API</h1><p class="text-slate-500 text-sm mt-1">Daftar endpoint RESTful Web Service yang tersedia pada sistem RelawanAksi.</p></div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-9 soft-card p-5">
+                        <div class="flex gap-2 border-b border-slate-200 mb-4 pb-3">
+                            ${['endpoint', 'request', 'response'].map(t => `<button type="button" onclick="renderApiDocs(document.getElementById('page-content'), '${t}')" class="px-4 py-2 rounded-xl text-xs font-bold transition ${activeTab === t ? 'bg-brand text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${t === 'endpoint' ? 'Endpoint' : t === 'request' ? 'Contoh Request' : 'Contoh Response'}</button>`).join('')}
+                        </div>
+                        ${tabContent}
+                    </div>
+                    <div class="lg:col-span-3 space-y-4">
+                        <div class="soft-card p-6 text-center bg-gradient-to-br from-white to-blue-50">
+                            <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-soft text-brand flex items-center justify-center text-2xl mb-3"><i class="fa-solid fa-file-code"></i></div>
+                            <div class="text-xs font-bold text-slate-500 uppercase">Total Endpoint</div>
+                            <div class="text-4xl font-extrabold text-slate-900 mt-1">${API_ENDPOINTS.length}+</div>
+                            <div class="text-xs font-extrabold text-brand mt-2">GET, POST, PUT, DELETE</div>
+                        </div>
+                        <div id="api-sim-output" class="soft-card p-4 text-xs hidden">
+                            <div class="font-bold text-slate-700 mb-2">Live API Response:</div>
+                            <pre id="api-sim-json" class="bg-navy text-emerald-300 p-3 rounded-xl overflow-x-auto max-h-60 text-[11px]"></pre>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function simulateApiCall(method, path) {
+            const box = document.getElementById('api-sim-output');
+            const pre = document.getElementById('api-sim-json');
+            const key = ['keahlian', 'kegiatan', 'penempatan', 'kehadiran'].find(k => path.includes(k)) || 'relawan';
+            pre.textContent = JSON.stringify({ success: true, method, endpoint: path, status: 200, data: db[key] }, null, 2);
+            box.classList.remove('hidden');
+            showToast('200 OK', `Simulasi ${method} ${path} berhasil.`, 'success');
+        }
+
+        function renderAdminPengaturan(container) {
+            const admin = db.adminProfile;
+            let pendingAdminFoto = admin.foto || null;
+
+            container.innerHTML = `
+                <div class="mb-6"><h1 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5"><i class="fa-solid fa-gear text-brand"></i> Pengaturan &amp; Profil Admin</h1><p class="text-slate-500 text-sm mt-1">Kelola foto profil, nama, email, dan nomor HP Admin / Koordinator.</p></div>
+                <div class="soft-card p-6 max-w-2xl">
+                    <h2 class="text-lg font-extrabold text-slate-900 mb-5">Edit Profil Admin</h2>
+                    <form id="admin-profile-form" class="space-y-5">
+                        <div class="flex flex-col sm:flex-row items-center gap-5 pb-4 border-b border-slate-100">
+                            <div id="admin-foto-preview" class="w-24 h-24 rounded-full overflow-hidden border-4 border-slate-100 shadow bg-blue-50 shrink-0">${renderAvatarMarkup(admin, 'admin', admin.nama)}</div>
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                                <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-sm transition">
+                                    <i class="fa-solid fa-camera"></i><span>Pilih Foto Profil</span>
+                                    <input id="admin-foto-input" type="file" accept="image/*" class="hidden">
+                                </label>
+                                <button type="button" id="admin-remove-foto-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition"><i class="fa-solid fa-trash"></i><span>Hapus Foto</span></button>
+                                <p class="w-full text-center sm:text-left text-[11px] text-slate-400">Format JPG, PNG, atau WebP (maks. 2 MB).</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Nama Admin</label><input id="adm-nama" type="text" required value="${escapeHtml(admin.nama)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand outline-none text-sm"></div>
+                            <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Nomor HP</label><input id="adm-hp" type="text" required value="${escapeHtml(admin.hp)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand outline-none text-sm"></div>
+                        </div>
+                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Email</label><input id="adm-email" type="email" required value="${escapeHtml(admin.email)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-brand outline-none text-sm"></div>
+                        <div class="flex justify-end pt-2"><button type="submit" class="inline-flex items-center gap-2 bg-brand hover:bg-brand-hover text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow-md shadow-blue-500/20 transition"><i class="fa-solid fa-floppy-disk"></i><span>Simpan Profil</span></button></div>
+                    </form>
+                </div>
+            `;
+
+            document.getElementById('admin-foto-input').onchange = e => readImageFile(e.target.files[0], src => {
+                pendingAdminFoto = src;
+                document.getElementById('admin-foto-preview').innerHTML = `<img src="${src}" alt="Preview Foto Admin" class="w-full h-full object-cover">`;
+            });
+            document.getElementById('admin-remove-foto-btn').onclick = () => {
+                pendingAdminFoto = null;
+                document.getElementById('admin-foto-input').value = '';
+                document.getElementById('admin-foto-preview').innerHTML = getAvatarSvg('admin');
+                showToast('Foto Direset', 'Klik Simpan Profil untuk menyimpan perubahan.', 'info');
+            };
+            document.getElementById('admin-profile-form').onsubmit = e => {
+                e.preventDefault();
+                db.adminProfile = {
+                    nama: document.getElementById('adm-nama').value.trim(),
+                    email: document.getElementById('adm-email').value.trim(),
+                    hp: document.getElementById('adm-hp').value.trim(),
+                    foto: pendingAdminFoto
+                };
+                saveDB();
+                updateHeaderProfileUI();
+                showToast('Profil Admin Disimpan', 'Foto dan informasi profil Admin berhasil diperbarui.', 'success');
+            };
+        }
+
+        /* =====================================================================
+           5. RELAWAN VIEWS
+           ===================================================================== */
+        function getCurrentRelawan() {
+            return db.relawan.find(r => r.id === currentUser.relawanId) || db.relawan[0];
+        }
+
+        function renderRelawanDashboard(container) {
+            const me = getCurrentRelawan();
+            const myPlace = db.penempatan.filter(p => p.relawanId === me.id);
+            const waiting = myPlace.filter(p => p.status === 'Menunggu').length;
+
+            container.innerHTML = `
+                <div class="mb-6"><h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Halo, ${escapeHtml(me.nama.split(' ')[0])}!</h1><p class="text-slate-500 text-sm mt-1">Terima kasih telah menjadi bagian dari gerakan sosial RelawanAksi.</p></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <div class="soft-card p-5 flex items-center justify-between"><div><div class="text-xs font-semibold text-slate-500 uppercase">Tugas Diikuti</div><div class="text-3xl font-extrabold text-slate-900 mt-1">${myPlace.length}</div></div><div class="w-12 h-12 rounded-2xl bg-blue-100 text-brand flex items-center justify-center text-xl"><i class="fa-solid fa-briefcase"></i></div></div>
+                    <div class="soft-card p-5 flex items-center justify-between"><div><div class="text-xs font-semibold text-slate-500 uppercase">Jam Kontribusi</div><div class="text-3xl font-extrabold text-emerald-600 mt-1">${me.jamKontribusi} Jam</div></div><div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl"><i class="fa-solid fa-clock"></i></div></div>
+                    <div class="soft-card p-5 flex items-center justify-between"><div><div class="text-xs font-semibold text-slate-500 uppercase">Menunggu Konfirmasi</div><div class="text-3xl font-extrabold text-amber-600 mt-1">${waiting}</div></div><div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl"><i class="fa-solid fa-bell"></i></div></div>
+                </div>
+                <div class="soft-card p-5">
+                    <div class="flex items-center justify-between mb-4"><h2 class="text-base font-extrabold text-slate-900">Penugasan Terbaru Anda</h2><button type="button" onclick="navigateTo('penempatan-saya')" class="text-xs font-bold text-brand hover:underline">Kelola Konfirmasi</button></div>
+                    <div class="space-y-3">
+                        ${myPlace.map(p => {
+                            const keg = getKegiatanById(p.kegiatanId);
+                            return `<div class="p-4 rounded-xl border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><div class="font-bold text-slate-800">${escapeHtml(keg ? keg.nama : '-')} — ${escapeHtml(p.tugas)}</div><div class="text-xs text-slate-500 mt-0.5">${keg ? `${escapeHtml(keg.hari)}, ${escapeHtml(keg.tanggal)} • ${escapeHtml(keg.lokasi)}` : ''}</div></div><div>${statusBadge(p.status)}</div></div>`;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRelawanProfil(container, activeTab = 'info') {
+            const me = getCurrentRelawan();
+            const skillNames = me.keahlianIds.map(id => getSkillName(id)).join(', ');
+
+            const tabHtml = activeTab === 'info'
+                ? `<div class="space-y-3 text-sm mb-6">
+                    <div class="grid grid-cols-3"><span class="text-slate-500 font-semibold"><i class="fa-regular fa-envelope w-5"></i> Email</span><span class="col-span-2 font-bold text-slate-800">: ${escapeHtml(me.email)}</span></div>
+                    <div class="grid grid-cols-3"><span class="text-slate-500 font-semibold"><i class="fa-solid fa-phone w-5"></i> No. HP</span><span class="col-span-2 font-bold text-slate-800">: ${escapeHtml(me.hp)}</span></div>
+                    <div class="grid grid-cols-3"><span class="text-slate-500 font-semibold"><i class="fa-solid fa-star w-5 text-amber-400"></i> Keahlian</span><span class="col-span-2 font-bold text-slate-800">: ${escapeHtml(skillNames || '-')}</span></div>
+                    <div class="grid grid-cols-3"><span class="text-slate-500 font-semibold"><i class="fa-regular fa-calendar w-5"></i> Ketersediaan</span><span class="col-span-2 font-bold text-slate-800">: ${escapeHtml(me.ketersediaan.hari.join(', '))} (${escapeHtml(me.ketersediaan.jam)})</span></div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-100"><div class="text-xs font-extrabold text-slate-800 uppercase mb-1.5">Tentang Saya</div><p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(me.tentang)}</p></div>`
+                : activeTab === 'keahlian'
+                    ? `<div class="flex flex-wrap gap-2">${me.keahlianIds.map(id => `<span class="px-3.5 py-2 rounded-xl bg-brand-soft text-brand font-bold text-xs">${escapeHtml(getSkillName(id))}</span>`).join('')}</div>`
+                    : `<div class="space-y-2.5">${db.penempatan.filter(p => p.relawanId === me.id).map(h => {
+                        const k = getKegiatanById(h.kegiatanId);
+                        return `<div class="p-3 rounded-xl border border-slate-100 flex justify-between items-center text-sm"><div><b>${escapeHtml(k ? k.nama : '-')}</b><div class="text-xs text-slate-500">${escapeHtml(h.tugas)}</div></div>${statusBadge(h.status)}</div>`;
+                    }).join('')}</div>`;
+
+            container.innerHTML = `
+                <h1 class="text-2xl font-extrabold text-slate-900 mb-6">Informasi Diri</h1>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-4 soft-card p-6 text-center flex flex-col items-center">
+                        <div class="relative mb-4">
+                            <div class="w-28 h-28 rounded-full overflow-hidden shadow-lg border-4 border-white bg-sky-50">${renderAvatarMarkup(me, 'relawan', me.nama)}</div>
+                            <span class="absolute bottom-1 right-1 w-7 h-7 rounded-full bg-brand text-white flex items-center justify-center border-2 border-white text-xs"><i class="fa-solid fa-check"></i></span>
+                        </div>
+                        <h2 class="text-xl font-extrabold text-slate-900">${escapeHtml(me.nama)}</h2>
+                        <span class="mt-1 px-3 py-1 rounded-full bg-blue-100 text-brand text-xs font-bold">Relawan</span>
+                        <button type="button" onclick="openEditProfileModal()" class="mt-5 w-full bg-navy hover:bg-navy-light text-white font-bold py-2.5 rounded-xl text-sm transition">Edit Profil</button>
+                    </div>
+                    <div class="lg:col-span-8 soft-card p-6">
+                        <div class="flex gap-2 border-b border-slate-200 pb-3 mb-5 overflow-x-auto">
+                            ${['info', 'keahlian', 'riwayat'].map(t => `<button type="button" onclick="renderRelawanProfil(document.getElementById('page-content'), '${t}')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${activeTab === t ? 'bg-brand text-white' : 'bg-slate-100 text-slate-600'}">${t === 'info' ? 'Informasi Diri' : t === 'keahlian' ? 'Keahlian' : 'Riwayat Penugasan'}</button>`).join('')}
+                        </div>
+                        ${tabHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function openEditProfileModal() {
+            const me = getCurrentRelawan();
+            let pendingFoto = me.foto || null;
+            openModal('Edit Profil Relawan', `
+                <form id="prof-form" class="space-y-3.5">
+                    <div class="flex flex-col items-center gap-3 pb-2">
+                        <div id="pr-foto-preview" class="w-24 h-24 rounded-full overflow-hidden border-4 border-slate-100 shadow bg-sky-50">${renderAvatarMarkup(me, 'relawan', me.nama)}</div>
+                        <div class="flex items-center gap-2">
+                            <label class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-soft hover:bg-blue-100 text-brand text-xs font-bold transition">
+                                <i class="fa-solid fa-camera"></i><span>Pilih Foto Profil</span>
+                                <input id="pr-foto-input" type="file" accept="image/*" class="hidden">
+                            </label>
+                            <button type="button" id="pr-foto-reset" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition ${me.foto ? '' : 'hidden'}"><i class="fa-solid fa-trash-can"></i> Hapus</button>
+                        </div>
+                    </div>
+                    <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nama Lengkap</label><input id="pr-nama" type="text" value="${escapeHtml(me.nama)}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"></div>
+                    <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nomor HP</label><input id="pr-hp" type="text" value="${escapeHtml(me.hp)}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"></div>
+                    <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tentang Saya</label><textarea id="pr-bio" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">${escapeHtml(me.tentang)}</textarea></div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-brand text-white text-sm font-semibold">Simpan</button>
+                    </div>
+                </form>
+            `);
+
+            const resetBtn = document.getElementById('pr-foto-reset');
+            document.getElementById('pr-foto-input').onchange = e => readImageFile(e.target.files[0], src => {
+                pendingFoto = src;
+                document.getElementById('pr-foto-preview').innerHTML = `<img src="${src}" alt="Preview Foto" class="w-full h-full object-cover">`;
+                resetBtn.classList.remove('hidden');
+            });
+            resetBtn.onclick = () => {
+                pendingFoto = null;
+                document.getElementById('pr-foto-input').value = '';
+                document.getElementById('pr-foto-preview').innerHTML = getAvatarSvg('relawan');
+                resetBtn.classList.add('hidden');
+            };
+            document.getElementById('prof-form').onsubmit = e => {
+                e.preventDefault();
+                me.nama = document.getElementById('pr-nama').value.trim();
+                me.hp = document.getElementById('pr-hp').value.trim();
+                me.tentang = document.getElementById('pr-bio').value.trim();
+                me.foto = pendingFoto;
+                saveDB();
+                updateHeaderProfileUI();
+                closeModal();
+                showToast('Profil Disimpan', 'Informasi profil dan foto berhasil diperbarui.', 'success');
+                renderRelawanProfil(document.getElementById('page-content'));
+            };
+        }
+
+        function renderRelawanKeahlian(container) {
+            const me = getCurrentRelawan();
+            container.innerHTML = `
+                <div class="mb-6"><h1 class="text-2xl font-extrabold text-slate-900">Keahlian Saya</h1><p class="text-slate-500 text-sm mt-1">Pilih keahlian yang Anda kuasai agar sistem Smart Matching mencocokkan tugas yang tepat.</p></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${db.keahlian.map(k => {
+                        const checked = me.keahlianIds.includes(k.id);
+                        return `<button type="button" onclick="toggleMySkill(${k.id})" class="soft-card p-5 text-left transition border-2 ${checked ? 'border-brand bg-brand-soft/40' : 'border-transparent hover:border-slate-200'}">
+                            <div class="flex items-center justify-between mb-2"><span class="font-bold text-slate-900">${escapeHtml(k.nama)}</span><span class="w-6 h-6 rounded-full flex items-center justify-center text-xs ${checked ? 'bg-brand text-white' : 'bg-slate-200 text-slate-400'}"><i class="fa-solid fa-check"></i></span></div>
+                            <p class="text-xs text-slate-500">${escapeHtml(k.deskripsi)}</p>
+                        </button>`;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function toggleMySkill(skillId) {
+            const me = getCurrentRelawan();
+            me.keahlianIds = me.keahlianIds.includes(skillId) ? me.keahlianIds.filter(id => id !== skillId) : [...me.keahlianIds, skillId];
+            saveDB();
+            showToast('Keahlian Diperbarui', 'Daftar keahlian Anda berhasil disimpan.', 'success');
+            renderRelawanKeahlian(document.getElementById('page-content'));
+        }
+
+        function renderRelawanKetersediaan(container) {
+            const me = getCurrentRelawan();
+            const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+            container.innerHTML = `
+                <div class="mb-6"><h1 class="text-2xl font-extrabold text-slate-900">Ketersediaan Saya</h1><p class="text-slate-500 text-sm mt-1">Atur hari dan jam kosong Anda untuk mengikuti kegiatan sosial.</p></div>
+                <div class="soft-card p-6 max-w-2xl">
+                    <form id="my-avail-form" class="space-y-5">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            ${days.map(d => `<label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 cursor-pointer text-xs font-bold"><input type="checkbox" name="myhari" value="${d}" ${me.ketersediaan.hari.includes(d) ? 'checked' : ''} class="rounded text-brand focus:ring-brand"><span>${d}</span></label>`).join('')}
+                        </div>
+                        <div><label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Jam Tersedia</label><input id="my-jam" type="text" value="${escapeHtml(me.ketersediaan.jam)}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"></div>
+                        <button type="submit" class="bg-brand hover:bg-brand-hover text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow">Simpan Ketersediaan</button>
+                    </form>
+                </div>
+            `;
+            document.getElementById('my-avail-form').onsubmit = e => {
+                e.preventDefault();
+                me.ketersediaan.hari = Array.from(document.querySelectorAll('input[name="myhari"]:checked')).map(i => i.value);
+                me.ketersediaan.jam = document.getElementById('my-jam').value.trim();
+                saveDB();
+                showToast('Tersimpan', 'Jadwal ketersediaan Anda berhasil diperbarui.', 'success');
+            };
+        }
+
+        function renderRelawanDaftarTugas(container) {
+            container.innerHTML = `
+                <div class="mb-6"><h1 class="text-2xl font-extrabold text-slate-900">Daftar Tugas Tersedia</h1><p class="text-slate-500 text-sm mt-1">Jelajahi berbagai kegiatan sosial yang sedang membutuhkan relawan.</p></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${db.kegiatan.map(k => `
+                        <div class="soft-card overflow-hidden">
+                            ${k.foto ? `<img src="${k.foto}" onerror="this.onerror=null;this.remove();" alt="${escapeHtml(k.nama)}" class="w-full h-40 object-cover border-b border-slate-100">` : ''}
+                            <div class="p-5">
+                                <div class="flex justify-between items-start mb-2"><h3 class="text-lg font-extrabold text-slate-900">${escapeHtml(k.nama)}</h3>${statusBadge(k.status)}</div>
+                                <div class="text-xs font-bold text-brand mb-3">${escapeHtml(k.tugas)}</div>
+                                <div class="text-xs text-slate-600 space-y-1">
+                                    <div><i class="fa-solid fa-location-dot w-4"></i> ${escapeHtml(k.lokasi)}</div>
+                                    <div><i class="fa-regular fa-calendar w-4"></i> ${escapeHtml(k.hari)}, ${escapeHtml(k.tanggal)} (${escapeHtml(k.jam)})</div>
+                                    <div><i class="fa-solid fa-star w-4 text-amber-400"></i> Keahlian: <b>${escapeHtml(getSkillName(k.keahlianId))}</b></div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderRelawanPenempatan(container) {
+            const me = getCurrentRelawan();
+            const list = db.penempatan.filter(p => p.relawanId === me.id);
+            container.innerHTML = `
+                <div class="mb-6"><h1 class="text-2xl font-extrabold text-slate-900">Penempatan &amp; Konfirmasi Tugas</h1><p class="text-slate-500 text-sm mt-1">Terima atau tolak penugasan yang diberikan oleh koordinator.</p></div>
+                <div class="space-y-4">
+                    ${list.length ? list.map(p => {
+                        const k = getKegiatanById(p.kegiatanId);
+                        return `<div class="soft-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <div class="flex items-center gap-2 mb-1"><h3 class="text-lg font-extrabold text-slate-900">${escapeHtml(k ? k.nama : '-')}</h3>${statusBadge(p.status)}</div>
+                                <div class="text-xs text-slate-600">Tugas: <b>${escapeHtml(p.tugas)}</b> • ${k ? `${escapeHtml(k.hari)}, ${escapeHtml(k.tanggal)} (${escapeHtml(k.jam)})` : ''}</div>
+                                <div class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i> ${escapeHtml(k ? k.lokasi : '')}</div>
+                            </div>
+                            <div class="flex gap-2 shrink-0">
+                                ${p.status === 'Menunggu'
+                                    ? `<button type="button" onclick="respondAssignment(${p.id}, 'Ditempatkan')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Terima Tugas</button><button type="button" onclick="respondAssignment(${p.id}, 'Ditolak')" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Tolak</button>`
+                                    : `<span class="text-xs font-semibold text-slate-400">Dikonfirmasi</span>`}
+                            </div>
+                        </div>`;
+                    }).join('') : `<div class="soft-card p-8 text-center text-slate-400 text-sm">Belum ada penempatan tugas untuk Anda.</div>`}
+                </div>
+            `;
+        }
+
+        function respondAssignment(id, newStatus) {
+            const p = db.penempatan.find(item => item.id === id);
+            if (p) {
+                p.status = newStatus;
+                saveDB();
+                showToast('Konfirmasi Berhasil', newStatus === 'Ditempatkan' ? 'Anda menerima tugas ini.' : 'Anda menolak tugas ini.', newStatus === 'Ditempatkan' ? 'success' : 'warning');
+                renderRelawanPenempatan(document.getElementById('page-content'));
+            }
+        }
+
+        function renderRelawanKehadiran(container) {
+            const me = getCurrentRelawan();
+            const list = db.kehadiran.filter(a => a.relawanId === me.id);
+            container.innerHTML = `
+                <div class="mb-6"><h1 class="text-2xl font-extrabold text-slate-900">Kehadiran Saya</h1><p class="text-slate-500 text-sm mt-1">Riwayat absensi Anda pada kegiatan sosial.</p></div>
+                <div class="soft-card p-5 overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead><tr class="border-b border-slate-200 text-xs font-bold text-slate-500 uppercase bg-slate-50/70"><th class="py-3 px-4">Kegiatan</th><th class="py-3 px-4">Tanggal</th><th class="py-3 px-4">Status</th><th class="py-3 px-4">Catatan</th></tr></thead>
+                        <tbody class="divide-y divide-slate-100">${list.length ? list.map(a => {
+                            const k = getKegiatanById(a.kegiatanId);
+                            return `<tr><td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(k ? k.nama : '-')}</td><td class="py-3 px-4 text-slate-500">${escapeHtml(a.tanggal)}</td><td class="py-3 px-4">${statusBadge(a.status)}</td><td class="py-3 px-4 text-slate-600">${escapeHtml(a.catatan)}</td></tr>`;
+                        }).join('') : `<tr><td colspan="4" class="py-8 text-center text-slate-400">Belum ada riwayat kehadiran.</td></tr>`}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
