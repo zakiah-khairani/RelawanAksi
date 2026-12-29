@@ -958,8 +958,10 @@
                                 return `
                                     <div class="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 transition">
                                         <div class="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-slate-200 ${colors[idx % colors.length]}" style="display:flex;align-items:center;justify-content:center;">
-                                            ${k.foto ? `<img src="${escapeHtml(k.foto)}" alt="${escapeHtml(k.nama)}" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove();const fb=this.parentElement.querySelector('.icon-fallback');if(fb)fb.style.display='flex';">` : ''}
-                                            <div class="icon-fallback w-full h-full text-lg leading-none" style="display:${k.foto ? 'none' : 'flex'};align-items:center;justify-content:center;"><i class="fa-solid ${icons[idx % icons.length]} leading-none" style="line-height:1;"></i></div>
+                                            <div class="icon-fallback w-full h-full text-lg leading-none" style="display:flex;align-items:center;justify-content:center;position:relative;z-index:1;">
+                                                <i class="fa-solid ${icons[idx % icons.length]} leading-none" style="line-height:1;"></i>
+                                            </div>
+                                            ${k.foto ? `<img src="${escapeHtml(k.foto)}" alt="${escapeHtml(k.nama)}" class="w-full h-full object-cover" style="position:absolute;inset:0;z-index:2;" onload="const fb=this.previousElementSibling;if(fb)fb.style.display='none';" onerror="this.remove();">` : ''}
                                         </div>
                                         <div class="flex-1 min-w-0">
                                             <div class="text-sm font-bold text-slate-800 truncate">${escapeHtml(k.nama)}</div>
