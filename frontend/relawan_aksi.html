@@ -957,9 +957,9 @@
                                 const icons = ['fa-water', 'fa-droplet', 'fa-hands-holding-child', 'fa-laptop-code'];
                                 return `
                                     <div class="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 transition">
-                                        <div class="relative w-12 h-12 shrink-0">
-                                            ${k.foto ? `<img src="${escapeHtml(k.foto)}" alt="${escapeHtml(k.nama)}" class="w-12 h-12 rounded-xl object-cover border border-slate-200" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">` : ''}
-                                            <div class="${k.foto ? 'hidden' : 'flex'} w-12 h-12 rounded-xl ${colors[idx % colors.length]} items-center justify-center text-lg"><i class="fa-solid ${icons[idx % icons.length]}"></i></div>
+                                        <div class="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-slate-200 ${colors[idx % colors.length]}">
+                                            ${k.foto ? `<img src="${escapeHtml(k.foto)}" alt="${escapeHtml(k.nama)}" class="absolute inset-0 w-full h-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">` : ''}
+                                            <div class="${k.foto ? 'hidden' : 'flex'} w-full h-full items-center justify-center text-lg leading-none"><i class="fa-solid ${icons[idx % icons.length]} leading-none"></i></div>
                                         </div>
                                         <div class="flex-1 min-w-0">
                                             <div class="text-sm font-bold text-slate-800 truncate">${escapeHtml(k.nama)}</div>
